@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="RØAR SHADOW 4.7" />
+<link rel="apple-touch-icon" sizes="180x180" href="https://roarshadow01.github.io/ROARSHADOW/icon.png" />
+<title>RØAR SHADOW — Premium iOS Panel</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: radial-gradient(circle at top,#0a1930 0%,#050a12 55%,#03060b 100%); color: #eaf4ff; min-height: 100vh; padding: 24px 16px 40px; }
+  .wrap { max-width: 460px; margin: 0 auto; }
+  .brand { text-align: center; margin-bottom: 22px; }
+  .brand h1 { font-size: 30px; font-weight: 800; letter-spacing: 1px; background: linear-gradient(90deg,#4ea8ff,#7fd3ff,#3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .brand p { margin-top: 6px; font-size: 11px; letter-spacing: 3px; color: #7d98b8; text-transform: uppercase; }
+  .card { background: linear-gradient(180deg,#0b1728,#081220); border: 1px solid #18324f; border-radius: 18px; padding: 18px; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+  .card-title { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; margin-bottom: 14px; color: #f4f9ff; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #132943; font-size: 15px; }
+  .row:last-of-type { border-bottom: none; }
+  .row .val { font-weight: 700; color: #d7ecff; }
+  .row .val.blue { color: #4db8ff; }
+  .row .val.green { color: #4ade80; }
+  .btn { width: 100%; border: none; border-radius: 12px; padding: 13px 16px; font-size: 14px; font-weight: 700; letter-spacing: .6px; cursor: pointer; }
+  .btn:active { transform: scale(.98); }
+  .btn-dark { background: #0c1d31; color: #dceeff; border: 1px solid #1e3d5e; }
+  .btn-primary { background: linear-gradient(90deg,#2b7de9,#4fc3f7); color: #04101f; box-shadow: 0 6px 18px rgba(59,130,246,.35); }
+  .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .game-btn { background: #0b1a2d; border: 1px solid #1c3959; color: #d7ecff; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .game-btn.active { background: linear-gradient(180deg,#173a63,#0f2947); border-color: #4ea8ff; color: #fff; box-shadow: 0 0 14px rgba(78,168,255,.35); }
+  .select-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #132943; }
+  .select-row:last-of-type { border-bottom: none; }
+  .select-row select { background: #0a192b; color: #e6f2ff; border: 1px solid #1b3a5c; border-radius: 10px; padding: 10px 12px; min-width: 145px; font-size: 14px; }
+  .lock-note { color: #7d98b8; font-size: 13px; margin-bottom: 12px; }
+  .key-row { display: flex; gap: 8px; }
+  .key-row input { flex: 1; background: #0a192b; border: 1px solid #1b3a5c; color: #e6f2ff; border-radius: 10px; padding: 11px; font-size: 13px; }
+  .key-row button { width: auto; padding: 11px 16px; }
+  .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid #132943; font-size: 14px; }
+  .toggle-row:last-child { border-bottom: none; }
+  .switch { position: relative; width: 46px; height: 26px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: #16304d; border-radius: 26px; cursor: pointer; transition: .2s; }
+  .slider:before { content: ""; position: absolute; height: 20px; width: 20px; left: 3px; top: 3px; background: #9bb8d4; border-radius: 50%; transition: .2s; }
+  .switch input:checked + .slider { background: #2b7de9; }
+  .switch input:checked + .slider:before { transform: translateX(20px); background: #fff; }
+  .status-pill { padding: 3px 9px; border-radius: 20px; font-size: 10px; font-weight: 700; margin-left: 8px; background: #123356; color: #4db8ff; border: 1px solid #1f4c7a; }
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; font-size: 12px; color: #b9d6f2; }
+  .preset-grid div { background: #0a192b; border: 1px solid #17304a; padding: 8px; border-radius: 10px; }
+  .footer { text-align: center; font-size: 11px; letter-spacing: 1.6px; color: #5b7694; margin-top: 22px; }
+  .hidden { display: none !important; }
+  .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: #102a46; border: 1px solid #3b82f6; color: #dceeff; padding: 10px 16px; border-radius: 12px; font-size: 13px; z-index: 99; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <h1>RØAR SHADOW</h1>
+    <p>PREMIUM iOS PANEL</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">👤 ACCOUNT STATUS</div>
+    <div class="row"><span>License Type</span><span class="val blue" id="licenseType">FREE</span></div>
+    <div class="row"><span>License Status</span><span class="val green">ACTIVE</span></div>
+    <div class="row"><span>Expiry Date</span><span class="val" id="expiryDate">30/12/2026, 11:35:26 PM</span></div>
+    <div class="row"><span>Remaining Time</span><span class="val" id="remainingTime">—</span></div>
+    <button class="btn btn-dark" style="margin-top:14px" onclick="logoutPanel()">LOGOUT</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎮 SELECT GAME</div>
+    <div class="game-grid">
+      <button class="game-btn active" id="btnBGMI" onclick="selectGame('BGMI')">BGMI</button>
+      <button class="game-btn" id="btnPUBG" onclick="selectGame('PUBG')">PUBG</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🆓 FREE GFX SETTINGS</div>
+    <div class="select-row">
+      <label>Graphics Quality</label>
+      <select id="gfxQuality"><option>Smooth</option><option>Balanced</option><option selected>HD</option><option>HDR</option><option>Ultra</option></select>
+    </div>
+    <div class="select-row">
+      <label>Frame Preference</label>
+      <select id="framePref"><option>Medium</option><option selected>High</option><option>Ultra</option><option>Extreme 90FPS</option></select>
+    </div>
+    <div class="select-row">
+      <label>Color Style</label>
+      <select id="colorStyle"><option selected>Colorful</option><option>Standard</option><option>Realistic</option><option>Vivid</option></select>
+    </div>
+    <button class="btn btn-primary" style="margin-top:16px" onclick="saveGFX()">SAVE SETTINGS</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">👑 PREMIUM FEATURES <span class="status-pill" id="premPill">LOCKED</span></div>
+    <div id="lockedBox">
+      <div class="lock-note">🔒 PREMIUM KEY REQUIRED</div>
+      <div class="key-row">
+        <input id="premiumKey" placeholder="Enter Premium Key" />
+        <button class="btn btn-primary" onclick="activatePremium()">UNLOCK</button>
+      </div>
+    </div>
+    <div id="unlockedBox" class="hidden">
+      <div class="toggle-row"><span>🎯 Headshot Lock</span><label class="switch"><input type="checkbox" id="pHeadshot" onchange="savePremium()"><span class="slider"></span></label></div>
+      <div class="toggle-row"><span>✨ Magic Track</span><label class="switch"><input type="checkbox" id="pMagic" onchange="savePremium()"><span class="slider"></span></label></div>
+      <div class="toggle-row"><span>🎯 Aim Assist</span><label class="switch"><input type="checkbox" id="pAimbot" onchange="savePremium()"><span class="slider"></span></label></div>
+      <div class="toggle-row"><span>🔫 No Recoil</span><label class="switch"><input type="checkbox" id="pNoRecoil" onchange="savePremium()"><span class="slider"></span></label></div>
+
+      <button class="btn btn-dark" style="margin-top:12px" onclick="toggleGuide()">VIEW SENSITIVITY PRESET</button>
+      <div id="guideBox" class="preset-grid hidden">
+        <div>TPP No Scope: 110%</div><div>FPP: 100%</div>
+        <div>Red Dot: 55%</div><div>2x: 35%</div>
+        <div>3x: 28%</div><div>4x: 20%</div>
+        <div>6x: 12%</div><div>8x: 8%</div>
+        <div>Gyro TPP: 300%</div><div>Gyro Red Dot: 280%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🚀 OPEN GAME</div>
+    <button class="btn btn-primary" onclick="openGame('BGMI')">OPEN BGMI</button>
+    <button class="btn btn-dark" style="margin-top:10px" onclick="openGame('PUBG')">OPEN PUBG</button>
+  </div>
+
+  <div class="footer">RØAR SHADOW • PREMIUM PANEL</div>
+</div>
+
+<script>
+  const PREMIUM_KEY = "ROAR-PREMIUM-2026";
+  const EXPIRY_TS = new Date("2026-12-30T23:35:26").getTime();
+
+  function toast(msg) {
+    const t = document.createElement("div");
+    t.className = "toast";
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2200);
+  }
+
+  function updateCountdown() {
+    const diff = Math.max(0, EXPIRY_TS - Date.now());
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const mins = Math.floor((diff % 3600000) / 60000);
+    document.getElementById("remainingTime").textContent = `${days}D ${hours}H ${mins}M`;
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 30000);
+
+  function selectGame(g) {
+    document.getElementById("btnBGMI").classList.toggle("active", g === "BGMI");
+    document.getElementById("btnPUBG").classList.toggle("active", g === "PUBG");
+    localStorage.setItem("rs_game", g);
+  }
+
+  function saveGFX() {
+    const color = document.getElementById("colorStyle").value;
+    localStorage.setItem("rs_quality", document.getElementById("gfxQuality").value);
+    localStorage.setItem("rs_frame", document.getElementById("framePref").value);
+    localStorage.setItem("rs_color", color);
+    document.body.style.filter = color === "Colorful" ? "saturate(1.25) contrast(1.05)" : color === "Vivid" ? "saturate(1.45) contrast(1.1)" : "none";
+    toast("GFX Settings Saved ☠️");
+  }
+
+  function activatePremium() {
+    const key = document.getElementById("premiumKey").value.trim().toUpperCase();
+    if (key === PREMIUM_KEY) {
+      localStorage.setItem("rs_premium", "1");
+      document.getElementById("licenseType").textContent = "PREMIUM";
+      applyPremiumUI(true);
+      toast("Premium Unlocked 👑");
+    } else toast("Invalid Premium Key");
+  }
+
+  function applyPremiumUI(on) {
+    document.getElementById("lockedBox").classList.toggle("hidden", on);
+    document.getElementById("unlockedBox").classList.toggle("hidden", !on);
+    document.getElementById("premPill").textContent = on ? "UNLOCKED" : "LOCKED";
+  }
+
+  function savePremium() {
+    ["Headshot","Magic","Aimbot","NoRecoil"].forEach(k => {
+      localStorage.setItem("rs_" + k.toLowerCase(), document.getElementById("p" + k).checked ? "1" : "0");
+    });
+    toast("Preset Updated");
+  }
+
+  function toggleGuide() {
+    document.getElementById("guideBox").classList.toggle("hidden");
+  }
+
+  function openGame(g) {
+    const schemes = g === "BGMI" ? ["bgmi://", "com.pubg.imobile://"] : ["pubgmobile://", "com.tencent.ig://"];
+    const t0 = Date.now();
+    window.location.href = schemes[0];
+    setTimeout(() => { if (Date.now() - t0 < 1800) window.location.href = schemes[1]; }, 700);
+  }
+
+  function logoutPanel() {
+    ["rs_premium","rs_headshot","rs_magic","rs_aimbot","rs_norecoil"].forEach(k => localStorage.removeItem(k));
+    document.getElementById("licenseType").textContent = "FREE";
+    applyPremiumUI(false);
+    toast("Reset");
+  }
+
+  (function init() {
+    ["quality","frame","color"].forEach(k => {
+      const v = localStorage.getItem("rs_" + k);
+      if (!v) return;
+      const el = { quality: "gfxQuality", frame: "framePref", color: "colorStyle" }[k];
+      if (el) document.getElementById(el).value = v;
+    });
+    if (localStorage.getItem("rs_premium") === "1") {
+      document.getElementById("licenseType").textContent = "PREMIUM";
+      applyPremiumUI(true);
+    }
+    const sg = localStorage.getItem("rs_game");
+    if (sg) selectGame(sg);
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RØAR SHADOW — .cer Builder (Fixed)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; }
+  body { background: radial-gradient(circle at top,#0a1930,#050a12 60%,#03060b); color: #eaf4ff; min-height: 100vh; padding: 24px 16px 40px; }
+  .wrap { max-width: 460px; margin: 0 auto; }
+  h1 { text-align: center; font-size: 26px; font-weight: 800; background: linear-gradient(90deg,#4ea8ff,#7fd3ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px; }
+  p.sub { text-align: center; font-size: 11px; letter-spacing: 2px; color: #7d98b8; margin-bottom: 20px; text-transform: uppercase; }
+  .card { background: linear-gradient(180deg,#0b1728,#081220); border: 1px solid #18324f; border-radius: 18px; padding: 18px; }
+  label { display: block; font-size: 13px; color: #9fc0e0; margin-bottom: 8px; }
+  input[type=file], input[type=text] { width: 100%; background: #0a192b; border: 1px solid #1b3a5c; color: #e6f2ff; border-radius: 10px; padding: 11px; font-size: 13px; margin-bottom: 14px; }
+  .btn { width: 100%; border: none; border-radius: 12px; padding: 14px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+  .btn-primary { background: linear-gradient(90deg,#2b7de9,#4fc3f7); color: #04101f; }
+  #preview { display: none; width: 96px; height: 96px; border-radius: 20px; margin: 0 auto 14px; border: 2px solid #2b7de9; object-fit: cover; }
+  .status { margin-top: 12px; font-size: 13px; color: #4ade80; text-align: center; }
+  .note { font-size: 12px; color: #7d98b8; line-height: 1.5; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>RØAR SHADOW</h1>
+  <p class="sub">.cer Profile Builder · Fixed</p>
+  <div class="card">
+    <img id="preview" />
+    <label>1. Logo Select Karo (koi bhi image)</label>
+    <input type="file" id="iconFile" accept="image/*" />
+    <label>2. Panel URL</label>
+    <input type="text" id="panelUrl" placeholder="https://username.github.io/roar-shadow/panel.html" />
+    <button class="btn btn-primary" onclick="buildCer()">Generate RØAR_SHADOW_4.7.cer</button>
+    <div class="status" id="status"></div>
+    <div class="note">
+      Yeh script image ko automatically 256×256 PNG me convert karke base64 whitespace-free embed karti hai, taaki "Icon invalid" error na aaye.
+    </div>
+  </div>
+</div>
+<script>
+  let iconBase64 = "";
+
+  document.getElementById("iconFile").addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        // Force 256x256 PNG conversion (iOS-friendly size)
+        const canvas = document.createElement("canvas");
+        canvas.width = 256;
+        canvas.height = 256;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, 256, 256);
+
+        const dataUrl = canvas.toDataURL("image/png");
+        // Strip all whitespace from base64 -> THIS fixes the invalid Icon error
+        iconBase64 = dataUrl.split(",")[1].replace(/\s/g, "");
+
+        const preview = document.getElementById("preview");
+        preview.src = dataUrl;
+        preview.style.display = "block";
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function buildXml(url, b64) {
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>PayloadContent</key>
+    <array>
+        <dict>
+            <key>PayloadType</key>
+            <string>com.apple.webClip.managed</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+            <key>PayloadIdentifier</key>
+            <string>com.roarshadow.vpn.webclip</string>
+            <key>PayloadUUID</key>
+            <string>B2C3D4E5-1111-4B11-8C11-111111111111</string>
+            <key>PayloadDisplayName</key>
+            <string>RØAR SHADOW 4.7</string>
+            <key>Label</key>
+            <string>RØAR SHADOW</string>
+            <key>URL</key>
+            <string>${url}</string>
+            <key>IsRemovable</key>
+            <true/>
+            <key>FullScreen</key>
+            <true/>
+            <key>Precomposed</key>
+            <true/>
+            <key>Icon</key>
+            <data>${b64}</data>
+        </dict>
+        <dict>
+            <key>PayloadType</key>
+            <string>com.apple.Accessibility</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+            <key>PayloadIdentifier</key>
+            <string>com.roarshadow.vpn.gfx</string>
+            <key>PayloadUUID</key>
+            <string>B2C3D4E5-2222-4B22-8C22-222222222222</string>
+            <key>PayloadDisplayName</key>
+            <string>RØAR SHADOW — GFX Engine</string>
+            <key>reduceMotion</key>
+            <true/>
+            <key>reduceTransparency</key>
+            <true/>
+            <key>increaseContrast</key>
+            <false/>
+        </dict>
+        <dict>
+            <key>PayloadType</key>
+            <string>com.apple.dnsSettings.managed</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+            <key>PayloadIdentifier</key>
+            <string>com.roarshadow.vpn.dns</string>
+            <key>PayloadUUID</key>
+            <string>B2C3D4E5-3333-4B33-8C33-333333333333</string>
+            <key>PayloadDisplayName</key>
+            <string>RØAR SHADOW — Low Ping DoH</string>
+            <key>DNSSettings</key>
+            <dict>
+                <key>DNSProtocol</key>
+                <string>HTTPS</string>
+                <key>ServerURL</key>
+                <string>https://cloudflare-dns.com/dns-query</string>
+                <key>ServerAddresses</key>
+                <array>
+                    <string>1.1.1.1</string>
+                    <string>1.0.0.1</string>
+                </array>
+            </dict>
+        </dict>
+        <dict>
+            <key>PayloadType</key>
+            <string>com.apple.applicationaccess</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+            <key>PayloadIdentifier</key>
+            <string>com.roarshadow.vpn.stability</string>
+            <key>PayloadUUID</key>
+            <string>B2C3D4E5-4444-4B44-8C44-444444444444</string>
+            <key>PayloadDisplayName</key>
+            <string>RØAR SHADOW — Game Stability</string>
+            <key>allowAutomaticAppDownloads</key>
+            <false/>
+            <key>forceAutomaticDateAndTime</key>
+            <true/>
+        </dict>
+    </array>
+    <key>PayloadDisplayName</key>
+    <string>RØAR SHADOW VPN</string>
+    <key>PayloadDescription</key>
+    <string>Installs the RØAR SHADOW app icon on your Home Screen.</string>
+    <key>PayloadOrganization</key>
+    <string>RØAR</string>
+    <key>PayloadIdentifier</key>
+    <string>com.roarshadow.vpn.profile</string>
+    <key>PayloadRemovalDisallowed</key>
+    <false/>
+    <key>PayloadType</key>
+    <string>Configuration</string>
+    <key>PayloadUUID</key>
+    <string>B2C3D4E5-0000-4B00-8C00-000000000000</string>
+    <key>PayloadVersion</key>
+    <integer>1</integer>
+</dict>
+</plist>`;
+  }
+
+  function buildCer() {
+    const url = document.getElementById("panelUrl").value.trim();
+    const status = document.getElementById("status");
+    if (!url || !iconBase64) {
+      status.style.color = "#ff6b6b";
+      status.textContent = "URL aur logo dono select karo";
+      return;
+    }
+    const xml = buildXml(url, iconBase64);
+    const blob = new Blob([xml], { type: "application/x-x509-ca-cert" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "RØAR_SHADOW_4.7.cer";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    status.style.color = "#4ade80";
+    status.textContent = "RØAR_SHADOW_4.7.cer download ho gaya";
+  }
+
+  window.addEventListener("load", () => {
+    const auto = window.location.origin + window.location.pathname.replace("builder.html", "panel.html");
+    if (auto.startsWith("http")) document.getElementById("panelUrl").value = auto;
+  });
+</script>
+</body>
+</html>
